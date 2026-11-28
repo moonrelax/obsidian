@@ -2,6 +2,10 @@
 build/
 obj/
 n64emu
+n64emu.elf
+n64emu.oelf
+n64emu.pkg
+eboot.bin
 *.o
 *.a
 

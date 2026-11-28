@@ -3,6 +3,10 @@
 
 # ============ Common ============
 PROJECT   := n64emu
+TITLE     := Obsidian N64
+TITLE_ID  := OBSN64000
+CONTENT_ID:= IV0000-OBSN64000-A0000000000000000
+VERSION   := 01.00
 SRCDIR    := src
 INCDIR    := include
 OBJDIR    := obj
@@ -52,14 +56,28 @@ $(PROJECT).elf: $(OBJS_PS4)
 $(PROJECT).oelf: $(PROJECT).elf
 	$(OO_PS4_TOOLCHAIN)/bin/create-fself -in=$< -out=$@ --authinfo 000000000000000000000000001C004000FF000000000080000000000000000000
 
-$(PROJECT).pkg: $(PROJECT).oelf
-	@mkdir -p pkg/sce_sys
-	@cp $(PROJECT).oelf pkg/eboot.bin
-	@test -f sce_sys/param.sfo || $(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_new pkg/sce_sys/param.sfo
-	@$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core pkg_build pkg/ $(PROJECT).pkg
+sce_sys/param.sfo:
+	@mkdir -p sce_sys
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_new $@
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ APP_TYPE --type Integer --maxsize 4 --value 1
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ APP_VER --type Utf8 --maxsize 8 --value "$(VERSION)"
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ ATTRIBUTE --type Integer --maxsize 4 --value 0
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ CATEGORY --type Utf8 --maxsize 4 --value "gd"
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ CONTENT_ID --type Utf8 --maxsize 48 --value "$(CONTENT_ID)"
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ SYSTEM_VER --type Integer --maxsize 4 --value 0
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ TITLE --type Utf8 --maxsize 128 --value "$(TITLE)"
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value "$(TITLE_ID)"
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value "$(VERSION)"
+
+eboot.bin: $(PROJECT).oelf
+	@cp $< $@
+
+$(PROJECT).pkg: eboot.bin sce_sys/param.sfo sce_sys/icon0.png
+	$(OO_PS4_TOOLCHAIN)/bin/PkgTool.Core pkg_build pkg.gp4 .
 
 clean-ps4:
-	rm -rf $(ODIR_PS4) $(PROJECT).elf $(PROJECT).oelf $(PROJECT).pkg pkg/
+	rm -rf $(ODIR_PS4) $(PROJECT).elf $(PROJECT).oelf $(PROJECT).pkg eboot.bin sce_sys/param.sfo
 
 # ============ PC Target (SDL2) ============
 else
