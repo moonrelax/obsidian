@@ -1,0 +1,34 @@
+# Build artifacts
+build/
+obj/
+n64emu
+*.o
+*.a
+
+# ROMs and save data
+roms/
+*.z64
+*.v64
+*.n64
+*.sav
+
+# Test files
+test.z64
+test_*.c
+
+# Cookie jar
+/tmp/n64emu_cookies.txt
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/
